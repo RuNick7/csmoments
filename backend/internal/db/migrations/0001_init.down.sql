@@ -1,0 +1,4 @@
+DROP TABLE IF EXISTS storage_counters;
+DROP TABLE IF EXISTS demos;
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS users;

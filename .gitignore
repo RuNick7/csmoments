@@ -1,0 +1,14 @@
+.claude
+CLAUDE.md
+.mcp.json
+testdata/*.dem
+backend/server.exe
+backend/tmp-uploads/
+tmp-uploads/
+deploy/.env
+deploy/seaweedfs/s3.json
+
+node_modules/
+dist/
+*.tsbuildinfo
+*.log

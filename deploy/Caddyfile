@@ -1,0 +1,39 @@
+# {$DOMAIN} defaults to localhost for local docker-compose testing, where
+# Caddy uses its internal CA (no ACME) — in production DOMAIN=csmoments.org
+# gets a real Let's Encrypt certificate automatically, no separate
+# certbot/cron needed.
+{$DOMAIN:localhost} {
+	encode gzip
+
+	# Baseline hardening headers on every response, API and static alike.
+	# style-src/font-src allow Google Fonts (loaded in index.html); connect-src
+	# is left at "https:" rather than locked to one origin because the log
+	# viewer fetches the presigned log URL directly from whatever storage/CDN
+	# origin is configured (STORAGE_PUBLIC_BASE_URL) — tighten this to that
+	# exact origin once it's fixed for a given deployment.
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(), camera=(), microphone=()"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# No default client_max_body_size trap like Nginx has — demo uploads
+	# aren't capped here, MaxBytesReader in the Go API is the real limit.
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	handle /healthz {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

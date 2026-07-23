@@ -1,0 +1,19 @@
+{
+  "identities": [
+    {
+      "name": "csmoments-backend",
+      "credentials": [
+        {
+          "accessKey": "REPLACE_WITH_A_GENERATED_ACCESS_KEY",
+          "secretKey": "REPLACE_WITH_A_GENERATED_SECRET_KEY"
+        }
+      ],
+      "actions": [
+        "Read",
+        "Write",
+        "List",
+        "Tagging"
+      ]
+    }
+  ]
+}

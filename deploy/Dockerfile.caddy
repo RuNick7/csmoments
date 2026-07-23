@@ -1,0 +1,13 @@
+# Build the React/Vite SPA, then serve its static dist/ (and proxy /api) via Caddy.
+# Build context is the repo root (see docker-compose.yml), since this needs
+# both frontend/ and this directory's Caddyfile.
+FROM node:20-alpine AS build
+WORKDIR /src
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM caddy:2-alpine
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /src/dist /srv

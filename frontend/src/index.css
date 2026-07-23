@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-background text-on-surface font-body-md antialiased;
+  }
+}
+
+/* Component classes lifted from the Stitch "Tactical Velocity" screens —
+   see design/stitch-export/ for the originals these were extracted from. */
+@layer components {
+  .glass-panel {
+    background: rgba(30, 35, 41, 0.8);
+    backdrop-filter: blur(12px);
+    border: 1px solid #2d343d;
+  }
+
+  .cyber-glow {
+    box-shadow: 0 0 15px rgba(255, 193, 131, 0.4);
+  }
+
+  .cyber-glow-blue {
+    box-shadow: 0 0 15px rgba(0, 227, 253, 0.4);
+  }
+
+  .upload-zone {
+    border: 2px dashed #2d343d;
+    transition: all 0.3s ease;
+  }
+
+  .upload-zone.drag-over {
+    border-color: #00e3fd;
+    box-shadow: inset 0 0 20px rgba(0, 227, 253, 0.2);
+  }
+}
