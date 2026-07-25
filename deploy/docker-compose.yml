@@ -41,7 +41,8 @@ services:
       MAX_DEMO_SIZE_BYTES: ${MAX_DEMO_SIZE_BYTES:-524288000}
       MAX_DEMO_COUNT: ${MAX_DEMO_COUNT:-2000}
       MAX_TOTAL_STORAGE_BYTES: ${MAX_TOTAL_STORAGE_BYTES:-214748364800}
-      STORAGE_ENDPOINT: http://seaweedfs:8333
+      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-http://seaweedfs:8333}
+      STORAGE_PRESIGN_ENDPOINT: ${STORAGE_PRESIGN_ENDPOINT:-}
       STORAGE_REGION: ${STORAGE_REGION:-us-east-1}
       STORAGE_BUCKET: ${STORAGE_BUCKET:-csmoments-demos}
       STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:?STORAGE_ACCESS_KEY is required}
@@ -64,6 +65,7 @@ services:
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN:-localhost}
+      STORAGE_ORIGIN_DOMAIN: ${STORAGE_ORIGIN_DOMAIN:-origin.localhost}
     ports:
       - "80:80"
       - "443:443"

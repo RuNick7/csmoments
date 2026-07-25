@@ -37,3 +37,15 @@
 		file_server
 	}
 }
+
+# The CDN's actual origin (Yandex CDN "Server" origin type) — its Host-header
+# setting must be configured to forward its own hostname here, NOT the
+# client-facing CDN domain, or storage's SigV4 signature check fails (the
+# signature is computed against this hostname via STORAGE_PRESIGN_ENDPOINT).
+# reverse_proxy preserves the inbound Host header by default, so SeaweedFS
+# sees the same host the presigned URL was signed for. Defaults to a
+# never-queried *.localhost name for local/dev docker-compose, which needs
+# no real cert and is never hit.
+{$STORAGE_ORIGIN_DOMAIN:origin.localhost} {
+	reverse_proxy seaweedfs:8333
+}

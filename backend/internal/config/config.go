@@ -31,13 +31,22 @@ type Config struct {
 	MaxTotalStorageBytes int64
 	TempDir              string
 
-	StorageEndpoint      string
-	StorageRegion        string
-	StorageBucket        string
-	StorageAccessKey     string
-	StorageSecretKey     string
-	StorageUsePathStyle  bool
-	StoragePublicBaseURL string
+	// StorageEndpoint is used for the backend's own Put/Delete/Head calls —
+	// normally an internal address (e.g. the SeaweedFS container on the
+	// docker network).
+	StorageEndpoint string
+	// StoragePresignEndpoint, if set, is used instead of StorageEndpoint only
+	// for computing presigned URL signatures. It must match whatever Host
+	// header a CDN in front of storage restores when forwarding to the
+	// origin — sign against the wrong host and the origin's SigV4 check
+	// fails. Falls back to StorageEndpoint when unset (plain Phase 1, no CDN).
+	StoragePresignEndpoint string
+	StorageRegion          string
+	StorageBucket          string
+	StorageAccessKey       string
+	StorageSecretKey       string
+	StorageUsePathStyle    bool
+	StoragePublicBaseURL   string
 }
 
 func Load() (*Config, error) {
@@ -49,12 +58,13 @@ func Load() (*Config, error) {
 
 		TempDir: getEnv("TEMP_DIR", filepath.Join(os.TempDir(), "csmoments-uploads")),
 
-		StorageEndpoint:      os.Getenv("STORAGE_ENDPOINT"),
-		StorageRegion:        getEnv("STORAGE_REGION", "us-east-1"),
-		StorageBucket:        getEnv("STORAGE_BUCKET", "csmoments-demos"),
-		StorageAccessKey:     os.Getenv("STORAGE_ACCESS_KEY"),
-		StorageSecretKey:     os.Getenv("STORAGE_SECRET_KEY"),
-		StoragePublicBaseURL: os.Getenv("STORAGE_PUBLIC_BASE_URL"),
+		StorageEndpoint:        os.Getenv("STORAGE_ENDPOINT"),
+		StoragePresignEndpoint: os.Getenv("STORAGE_PRESIGN_ENDPOINT"),
+		StorageRegion:          getEnv("STORAGE_REGION", "us-east-1"),
+		StorageBucket:          getEnv("STORAGE_BUCKET", "csmoments-demos"),
+		StorageAccessKey:       os.Getenv("STORAGE_ACCESS_KEY"),
+		StorageSecretKey:       os.Getenv("STORAGE_SECRET_KEY"),
+		StoragePublicBaseURL:   os.Getenv("STORAGE_PUBLIC_BASE_URL"),
 	}
 
 	if cfg.DatabaseURL == "" {

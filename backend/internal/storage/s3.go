@@ -49,9 +49,21 @@ func NewS3Storage(ctx context.Context, cfg *config.Config) (*S3Storage, error) {
 		o.UsePathStyle = cfg.StorageUsePathStyle
 	})
 
+	// Presigning uses a separate client so its signatures can be computed
+	// against a different endpoint than the one this backend actually talks
+	// to — see StoragePresignEndpoint's doc comment for why.
+	presignEndpoint := cfg.StoragePresignEndpoint
+	if presignEndpoint == "" {
+		presignEndpoint = cfg.StorageEndpoint
+	}
+	presignTarget := s3.NewFromConfig(awsCfg, func(o *s3.Options) {
+		o.BaseEndpoint = aws.String(presignEndpoint)
+		o.UsePathStyle = cfg.StorageUsePathStyle
+	})
+
 	return &S3Storage{
 		client:        client,
-		presignClient: s3.NewPresignClient(client),
+		presignClient: s3.NewPresignClient(presignTarget),
 		uploader:      manager.NewUploader(client),
 		bucket:        cfg.StorageBucket,
 		publicBaseURL: cfg.StoragePublicBaseURL,
